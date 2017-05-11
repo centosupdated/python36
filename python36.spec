@@ -98,8 +98,8 @@
 # ==================
 Summary: Version %{pybasever} of the Python programming language aka Python 3000
 Name: python%{pyshortver}
-Version: %{pybasever}.0
-Release: 8%{?dist}
+Version: %{pybasever}.1
+Release: 1%{?dist}
 License: Python
 Group: Development/Languages
 
@@ -364,28 +364,36 @@ Patch243: 00243-fix-mips64-triplet.patch
 # Not yet fixed upstream: http://bugs.python.org/issue28787
 Patch249: 00249-fix-out-of-tree-dtrace-builds.patch
 
-# 00250 #
-# After  glibc-2.24.90, Python 3 failed to start on EL7 kernel
-# rhbz#1410175: https://bugzilla.redhat.com/show_bug.cgi?id=1410175
-# http://bugs.python.org/issue29157
-Patch250: 00250-getentropy.patch
-
-# 00253 #
-# Define HAVE_LONG_LONG as 1 instead of blank for backwards compatibility
-# Fixed upstream: https://hg.python.org/cpython/rev/fad67c66885f
-Patch253: 00253-fix-HAVE_LONG_LONG-compatibility.patch
-
-# 00254 #
-# Fix error check, so that Random.seed actually uses OS randomness
-# rhbz#1412275: https://bugzilla.redhat.com/show_bug.cgi?id=1412275
-# Fixed upstream: https://bugs.python.org/issue29085
-Patch254: 00254-make-Random.seed-actually-use-OS-randomness.patch
-
 # 00258 #
 # Kernel 4.9 introduced some changes to its crypto API
 # making test_aead_aes_gcm fail, so skipping the test for now
 # Reported upstream: http://bugs.python.org/issue29324
 Patch258: 00258-fix-test_aead_aes_gcm.patch
+
+# 00261 #
+# Use proper command line parsing in _testembed
+# Fixed upstream: http://bugs.python.org/issue24932
+Patch261: 00261-use-proper-command-line-parsing-in-_testembed.patch
+
+# 00262 #
+# Backport of PEP 538: Coercing the legacy C locale to a UTF-8 based locale
+# https://www.python.org/dev/peps/pep-0538/
+# Fedora Change: https://fedoraproject.org/wiki/Changes/python3_c.utf-8_locale
+# Original proposal: https://bugzilla.redhat.com/show_bug.cgi?id=1404918
+Patch262: 00262-pep538_coerce_legacy_c_locale.patch
+
+# 00264 #
+# test_pass_by_value was added in Python 3.6.1 and on aarch64
+# it is catching an error that was there, but wasn't tested before.
+# Therefore skipping the test on aarch64 until fixed upstream.
+# Reported upstream: http://bugs.python.org/issue29804
+Patch264: 00264-skip-test-failing-on-aarch64.patch
+
+# 00269 #
+# Fix python's recompilation with common build commands when using
+# profile guided optimizations.
+# Fixed upstream: http://bugs.python.org/issue29243
+Patch269: 00269-fix-multiple-compilations-issue-with-pgo-builds.patch
 
 # (New patches go here ^^^)
 #
@@ -491,10 +499,15 @@ rm -r Modules/zlib || exit 1
 %patch206 -p1
 %patch243 -p1
 %patch249 -p1
-%patch250 -p1
-%patch253 -p1
-%patch254 -p1
 %patch258 -p1
+%patch261 -p1
+%patch262 -p1
+
+%ifarch aarch64
+%patch264 -p1
+%endif
+
+%patch269 -p1
 
 # Currently (2010-01-15), http://docs.python.org/library is for 2.6, and there
 # are many differences between 2.6 and the Python 3 library.
@@ -552,6 +565,7 @@ BuildPython() {
   --with-system-ffi \
   --enable-loadable-sqlite-extensions \
   --with-dtrace \
+  --with-lto \
 %if 0%{?with_systemtap}
   --with-systemtap \
 %endif
@@ -594,7 +608,11 @@ BuildPython debug \
 BuildPython optimized \
   python \
   python%{pybasever} \
+%ifarch %{ix86} x86_64
+  "--without-ensurepip --enable-optimizations" \
+%else
   "--without-ensurepip" \
+%endif
   true
 
 # ======================================================
@@ -965,8 +983,7 @@ CheckPython optimized
 %files
 %defattr(-, root, root)
 %license LICENSE
-%doc README
-%doc Misc/README.valgrind Misc/valgrind-python.supp Misc/gdbinit
+%doc README.rst
 %{_bindir}/pydoc%{pybasever}
 %{_bindir}/python%{pyshortver}
 %{_bindir}/python%{pybasever}
@@ -1030,6 +1047,16 @@ CheckPython optimized
 # ======================================================
 
 %changelog
+* Thu May 11 2017 Charalampos Stratakis <cstratak@redhat.com> - 3.6.1-1
+- Update to 3.6.1
+- Enable profile guided optimizations for x86_64 and i686 architectures
+- Fix syntax error in %%py_byte_compile macro
+- Install the Makefile in its proper location
+- Add patch 264 to skip a known test failure on aarch64
+- Backport of PEP 538: Coercing the legacy C locale to a UTF-8 based locale
+- Use proper command line parsing in _testembed
+- Enable link time optimizations
+
 * Tue Jan 31 2017 Miro Hrončok <mhroncok@redhat.com> - 3.6.0-8
 - Do not require glibc >= 2.24.90-26, this is not rawhide
 
