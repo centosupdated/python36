@@ -98,7 +98,7 @@
 # ==================
 Summary: Version %{pybasever} of the Python programming language aka Python 3000
 Name: python%{pyshortver}
-Version: %{pybasever}.1
+Version: %{pybasever}.2
 Release: 1%{?dist}
 License: Python
 Group: Development/Languages
@@ -358,23 +358,6 @@ Patch206: 00206-remove-hf-from-arm-triplet.patch
 # Fedora needs the default mips64-linux-gnu
 Patch243: 00243-fix-mips64-triplet.patch
 
-# 00249 #
-# Fix builds using the --with-dtrace flag as the rpmbuild
-# of python is an out of tree build
-# Not yet fixed upstream: http://bugs.python.org/issue28787
-Patch249: 00249-fix-out-of-tree-dtrace-builds.patch
-
-# 00258 #
-# Kernel 4.9 introduced some changes to its crypto API
-# making test_aead_aes_gcm fail, so skipping the test for now
-# Reported upstream: http://bugs.python.org/issue29324
-Patch258: 00258-fix-test_aead_aes_gcm.patch
-
-# 00261 #
-# Use proper command line parsing in _testembed
-# Fixed upstream: http://bugs.python.org/issue24932
-Patch261: 00261-use-proper-command-line-parsing-in-_testembed.patch
-
 # 00262 #
 # Backport of PEP 538: Coercing the legacy C locale to a UTF-8 based locale
 # https://www.python.org/dev/peps/pep-0538/
@@ -389,11 +372,11 @@ Patch262: 00262-pep538_coerce_legacy_c_locale.patch
 # Reported upstream: http://bugs.python.org/issue29804
 Patch264: 00264-skip-test-failing-on-aarch64.patch
 
-# 00269 #
-# Fix python's recompilation with common build commands when using
-# profile guided optimizations.
-# Fixed upstream: http://bugs.python.org/issue29243
-Patch269: 00269-fix-multiple-compilations-issue-with-pgo-builds.patch
+# 00270 #
+# Fix test_alpn_protocols from test_ssl as openssl > 1.1.0f
+# changed the behaviour of the ALPN hook.
+# Fixed upstream: http://bugs.python.org/issue30714
+Patch270: 00270-fix-ssl-alpn-hook-test.patch
 
 # (New patches go here ^^^)
 #
@@ -498,16 +481,13 @@ rm -r Modules/zlib || exit 1
 %patch205 -p1
 %patch206 -p1
 %patch243 -p1
-%patch249 -p1
-%patch258 -p1
-%patch261 -p1
 %patch262 -p1
 
 %ifarch aarch64
 %patch264 -p1
 %endif
 
-%patch269 -p1
+%patch270 -p1
 
 # Currently (2010-01-15), http://docs.python.org/library is for 2.6, and there
 # are many differences between 2.6 and the Python 3 library.
@@ -943,7 +923,7 @@ CheckPython() {
   #   aarch64, see upstream bug http://bugs.python.org/issue21131
   WITHIN_PYTHON_RPM_BUILD= \
   LD_LIBRARY_PATH=$ConfDir $ConfDir/python -m test.regrtest \
-    --verbose --findleaks \
+    -wW --slowest --findleaks \
     -x test_distutils \
     %ifarch ppc64le aarch64
     -x test_faulthandler \
@@ -1047,6 +1027,11 @@ CheckPython optimized
 # ======================================================
 
 %changelog
+* Mon Jul 24 2017 Charalampos Stratakis <cstratak@redhat.com> - 3.6.2-1
+- Update to 3.6.2
+- Update to the latest upstream implementation of PEP 538
+- Fix test_alpn_protocols from test_ssl
+
 * Thu May 11 2017 Charalampos Stratakis <cstratak@redhat.com> - 3.6.1-1
 - Update to 3.6.1
 - Enable profile guided optimizations for x86_64 and i686 architectures
