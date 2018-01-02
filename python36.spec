@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.3
-Release: 5%{?dist}
+Release: 6%{?dist}
 License: Python
 
 
@@ -361,6 +361,11 @@ Patch274: 00274-fix-arch-names.patch
 # Fixed upstream: https://github.com/python/cpython/commit/11045c9d8a21dd9bd182a3939189db02815f9783
 Patch277: 00277-fix-test-subprocess-hanging-tests.patch
 
+# 00278 #
+# Skip failing test_sha256 from test_socket on linux kernels < 4.5
+# Fixed upstream: https://bugs.python.org/issue31705
+Patch278: 00278-skip-test-sha256.patch
+
 # 00279 #
 # Fix memory corruption due to allocator mix
 # Fixed upstream: https://bugs.python.org/issue31532
@@ -552,6 +557,7 @@ rm -r Modules/zlib
 %patch273 -p1
 %patch274 -p1
 %patch277 -p1
+%patch278 -p1
 %patch279 -p1
 
 
@@ -1464,6 +1470,10 @@ fi
 # ======================================================
 
 %changelog
+* Tue Jan 02 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.6.3-6
+- Skip failing test_sha256 from test_socket on linux kernels < 4.5
+Resolves: rhbz#1528580
+
 * Tue Dec 19 2017 Charalampos Stratakis <cstratak@redhat.com> - 3.6.3-5
 - Build the python36 package for EPEL.
 
