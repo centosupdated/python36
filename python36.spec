@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.3
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: Python
 
 
@@ -1089,7 +1089,7 @@ fi
 %dir %{pylibdir}/ensurepip/__pycache__/
 %{pylibdir}/ensurepip/*.py
 %{pylibdir}/ensurepip/__pycache__/*%{bytecode_suffixes}
-%exclude %{pylibdir}/ensurepip/_bundled
+%{pylibdir}/ensurepip/_bundled
 
 %{pylibdir}/idlelib
 
@@ -1470,6 +1470,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Jan 04 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.6.3-7
+- Include the bundled pip and setuptools with the installation.
+
 * Tue Jan 02 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.6.3-6
 - Skip failing test_sha256 from test_socket on linux kernels < 4.5
 Resolves: rhbz#1528580
