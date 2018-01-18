@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.4
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: Python
 
 
@@ -428,28 +428,48 @@ Requires: python-rpm-macros
 # TODO change to a specific subpackage once available (#1218294)
 Requires: redhat-rpm-config
 
+Provides: %{name}-2to3 = %{version}-%{release}
+
 Conflicts: %{name} < %{version}-%{release}
+
+%if 0%{?main_python3}
+# /usr/bin/2to3-3 will be moved from python34-tools to python36-devel once
+# python36 becomes the main Python 3 version in EPEL 7.
+# TODO Update the version of python34-tools below to
+# lastpackageversion-lastpackagerelease+1
+Conflicts: python34-tools < 3.4.8-2
+%endif
 
 %description devel
 This package contains the header files and configuration needed to compile
 Python extension modules (typically written in C or C++), to embed Python
 into other programs, and to make binary distributions for Python libraries.
 
-It also contains the necessary macros to build RPM packages with Python modules.
+It also contains the necessary macros to build RPM packages with Python modules
+and 2to3 tool, an automatic source converter from Python 2.X.
 
 
-%package tools
-Summary: A collection of tools included with Python including 2to3 and idle
+%package idle
+Summary: A basic graphical development environment for Python
 Requires: %{name} = %{version}-%{release}
 Requires: %{name}-tkinter = %{version}-%{release}
 
-Provides: %{name}-2to3 = %{version}-%{release}
-Provides: %{name}-idle = %{version}-%{release}
+Provides: %{name}-tools = %{version}-%{release}
+Provides: %{name}-tools%{?_isa} = %{version}-%{release}
+Obsoletes: %{name}-tools < %{version}-%{release}
 
-%description tools
-This package contains several tools included with Python, including:
-- 2to3, an automatic source converter from Python 2.X
-- idle, a basic graphical development environment
+
+%description idle
+IDLE is Python’s Integrated Development and Learning Environment.
+
+IDLE has the following features: Python shell window (interactive
+interpreter) with colorizing of code input, output, and error messages;
+multi-window text editor with multiple undo, Python colorizing,
+smart indent, call tips, auto completion, and other features;
+search within any window, replace within editor windows, and
+search through multiple files (grep); debugger with persistent
+breakpoints, stepping, and viewing of global and local namespaces;
+configuration, browsers, and other dialogs.
 
 
 %package tkinter
@@ -464,7 +484,6 @@ the Python programming language.
 %package test
 Summary: The self-test suite for the main python3 package
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-tools = %{version}-%{release}
 
 %description test
 The self-test suite for the Python interpreter.
@@ -486,7 +505,7 @@ Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 Requires: %{name}-devel%{?_isa} = %{version}-%{release}
 Requires: %{name}-test%{?_isa} = %{version}-%{release}
 Requires: %{name}-tkinter%{?_isa} = %{version}-%{release}
-Requires: %{name}-tools%{?_isa} = %{version}-%{release}
+Requires: %{name}-idle%{?_isa} = %{version}-%{release}
 
 %description debug
 python3-debug provides a version of the Python runtime with numerous debugging
@@ -797,21 +816,6 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/appdata/idle3.appd
 mv %{buildroot}%{_bindir}/2to3 %{buildroot}%{_bindir}/2to3-3
 %endif
 
-# Development tools
-install -m755 -d %{buildroot}%{pylibdir}/Tools
-install Tools/README %{buildroot}%{pylibdir}/Tools/
-cp -ar Tools/freeze %{buildroot}%{pylibdir}/Tools/
-cp -ar Tools/i18n %{buildroot}%{pylibdir}/Tools/
-cp -ar Tools/pynche %{buildroot}%{pylibdir}/Tools/
-cp -ar Tools/scripts %{buildroot}%{pylibdir}/Tools/
-
-# Documentation tools
-install -m755 -d %{buildroot}%{pylibdir}/Doc
-cp -ar Doc/tools %{buildroot}%{pylibdir}/Doc/
-
-# Demo scripts
-cp -ar Tools/demo %{buildroot}%{pylibdir}/Tools/
-
 # Make sure distutils looks at the right pyconfig.h file
 # See https://bugzilla.redhat.com/show_bug.cgi?id=201434
 # Similar for sysconfig: sysconfig.get_config_h_filename tries to locate
@@ -830,11 +834,11 @@ sed -i -e "s/'pyconfig.h'/'%{_pyconfig_h}'/" \
 LD_LIBRARY_PATH=./build/optimized ./build/optimized/python \
   Tools/scripts/pathfix.py \
   -i "%{_bindir}/python%{pybasever}" \
-  %{buildroot} %{buildroot}%{pylibdir}/Tools/scripts/*-*.py \
-  %{buildroot}%{pylibdir}/Tools/pynche/{pynche,pynche.pyw}
-# not covered, also redundant and useless:
-rm %{buildroot}%{pylibdir}/Tools/scripts/{2to3,idle3,pydoc3,pyvenv}
+  %{buildroot}
 
+# Remove tests for python3-tools which was removed in
+# https://bugzilla.redhat.com/show_bug.cgi?id=1312030
+rm -rf %{buildroot}%{pylibdir}/test/test_tools
 
 # Remove shebang lines from .py files that aren't executable, and
 # remove executability from .py files that don't have a shebang line:
@@ -843,10 +847,6 @@ find %{buildroot} -name \*.py \
   -print -exec sed -i '1d' {} \; \) -o \( \
   -perm /u+x,g+x,o+x ! -exec grep -m 1 -q '^#!' {} \; \
   -exec chmod a-x {} \; \) \)
-
-# Remove executable flag from files that shouldn't have it:
-chmod a-x \
-  %{buildroot}%{pylibdir}/Tools/README
 
 # Get rid of DOS batch files:
 find %{buildroot} -name \*.bat -exec rm {} \;
@@ -1069,8 +1069,6 @@ fi
 %{pylibdir}/ensurepip/__pycache__/*%{bytecode_suffixes}
 %{pylibdir}/ensurepip/_bundled
 
-%{pylibdir}/idlelib
-
 %dir %{pylibdir}/test/
 %dir %{pylibdir}/test/__pycache__/
 %dir %{pylibdir}/test/support/
@@ -1249,6 +1247,10 @@ fi
 
 %files devel
 %defattr(-,root,root)
+%if 0%{?main_python3}
+%{_bindir}/2to3-3
+%endif
+%{_bindir}/2to3-%{pybasever}
 %{pylibdir}/config-%{LDVERSION_optimized}-%{_arch}-linux%{_gnu}/*
 %exclude %{pylibdir}/config-%{LDVERSION_optimized}-%{_arch}-linux%{_gnu}/Makefile
 %{pylibdir}/distutils/command/wininst-*.exe
@@ -1269,15 +1271,10 @@ fi
 %endif
 %{_rpmconfigdir}/macros.d/macros.pybytecompile%{pybasever}
 
-%files tools
+%files idle
 %defattr(-,root,root,755)
-%if 0%{?main_python3}
-%{_bindir}/2to3-3
-%endif
-%{_bindir}/2to3-%{pybasever}
 %{_bindir}/idle*
-%{pylibdir}/Tools
-%doc %{pylibdir}/Doc
+%{pylibdir}/idlelib
 %if 0%{?main_python3}
 %{_datadir}/appdata/idle3.appdata.xml
 %{_datadir}/applications/idle3.desktop
@@ -1448,6 +1445,13 @@ fi
 # ======================================================
 
 %changelog
+* Thu Feb 15 2018 Iryna Shcherbina <ishcherb@redhat.com> - 3.6.4-5
+- Remove the python36-tools package (#rhbz 1312030)
+- Move /usr/bin/2to3-3 to python36-devel (will come into effect once python36
+  is the main Python 3 version in EPEL 7)
+- Move /usr/bin/idle and idlelib to python36-idle
+- Provide python36-tools from python36-idle
+
 * Fri Feb 09 2018 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 3.6.4-4
 - Escape macros in %%changelog
 
