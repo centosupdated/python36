@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.4
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: Python
 
 
@@ -1448,6 +1448,10 @@ fi
 # ======================================================
 
 %changelog
+* Fri Feb 02 2018 Michal Cyprian <mcyprian@redhat.com> - 3.6.4-3
+- Remove sys.executable check from change-user-install-location patch
+Resolves: rhbz#1532287
+
 * Tue Jan 23 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.6.4-2
 - Restore the PyExc_RecursionErrorInst public symbol
 
