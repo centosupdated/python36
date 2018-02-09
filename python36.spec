@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.4
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: Python
 
 
@@ -1448,6 +1448,9 @@ fi
 # ======================================================
 
 %changelog
+* Fri Feb 09 2018 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 3.6.4-4
+- Escape macros in %%changelog
+
 * Fri Feb 02 2018 Michal Cyprian <mcyprian@redhat.com> - 3.6.4-3
 - Remove sys.executable check from change-user-install-location patch
 Resolves: rhbz#1532287
@@ -1695,7 +1698,7 @@ porting ssl and hashlib modules to OpenSSL 1.1.0
 - Obsolete and Provide python35 package
 
 * Mon Sep 12 2016 Charalampos Stratakis <cstratak@redhat.com> - 3.5.2-3
-- Update %py_byte_compile macro
+- Update %%py_byte_compile macro
 - Remove unused configure flags (rhbz#1374357)
 
 * Fri Sep 09 2016 Tomas Orsava <torsava@redhat.com> - 3.5.2-2
