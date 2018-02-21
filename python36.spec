@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.4
-Release: 5%{?dist}
+Release: 6%{?dist}
 License: Python
 
 
@@ -382,6 +382,14 @@ Provides: bundled(python3-pip) = 9.0.1
 Provides: bundled(python3-setuptools) = 28.8.0
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
+
+# This prevents ALL subpackages built from this spec to require
+# /usr/bin/python3*. Granularity per subpackage is impossible.
+# It's intended for the libs package not to drag in the interpreter, see
+# https://bugzilla.redhat.com/show_bug.cgi?id=1547131
+# All others require %%{name} anyway.
+%global __requires_exclude ^/usr/bin/python3
+
 
 # The description used both for the SRPM and the main `python3` subpackage:
 %description
@@ -1442,6 +1450,12 @@ fi
 # ======================================================
 
 %changelog
+* Wed Feb 21 2018 Miro Hrončok <mhroncok@redhat.com> - 3.6.4-6
+- Filter out automatic /usr/bin/python3.X requirement,
+  recommending the main package from libs is not possible since rich
+  dependencies are not available in EPEL7
+Resolves: rhbz#1547131
+
 * Thu Feb 15 2018 Iryna Shcherbina <ishcherb@redhat.com> - 3.6.4-5
 - Remove the python36-tools package (#rhbz 1312030)
 - Move /usr/bin/2to3-3 to python36-devel (will come into effect once python36
