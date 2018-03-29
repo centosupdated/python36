@@ -18,8 +18,8 @@ URL: https://www.python.org/
 %global main_python3 0
 %endif
 
-Version: %{pybasever}.4
-Release: 7%{?dist}
+Version: %{pybasever}.5
+Release: 1%{?dist}
 License: Python
 
 
@@ -337,18 +337,6 @@ Patch251: 00251-change-user-install-location.patch
 # Original proposal: https://bugzilla.redhat.com/show_bug.cgi?id=1404918
 Patch262: 00262-pep538_coerce_legacy_c_locale.patch
 
-# 00264 #
-# test_pass_by_value was added in Python 3.6.1 and on aarch64
-# it is catching an error that was there, but wasn't tested before.
-# Therefore skipping the test on aarch64 until fixed upstream.
-# Reported upstream: http://bugs.python.org/issue29804
-Patch264: 00264-skip-test-failing-on-aarch64.patch
-
-# 00273 #
-# Skip test_float_with_comma, which fails in Koji with UnicodeDecodeError
-# See https://bugzilla.redhat.com/show_bug.cgi?id=1484497
-Patch273: 00273-skip-float-test.patch
-
 # 00274 #
 # Upstream uses Debian-style architecture naming. Change to match Fedora.
 Patch274: 00274-fix-arch-names.patch
@@ -384,7 +372,7 @@ Patch301: 00301-pathfix-add-n-option-for-no-backup.patch
 Provides: python(abi) = %{pybasever}
 
 # We keep those inside on purpose
-Provides: bundled(python3-pip) = 9.0.1
+Provides: bundled(python3-pip) = 9.0.3
 Provides: bundled(python3-setuptools) = 28.8.0
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
@@ -570,12 +558,6 @@ rm -r Modules/zlib
 %patch205 -p1
 %patch251 -p1
 %patch262 -p1
-
-%ifarch aarch64
-%patch264 -p1
-%endif
-
-%patch273 -p1
 %patch274 -p1
 %patch292 -p1
 %patch301 -p1
@@ -1458,6 +1440,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Mar 29 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.6.5-1
+- Update to 3.6.5
+
 * Fri Mar 16 2018 Miro Hrončok <mhroncok@redhat.com> - 3.6.4-7
 - Add -n option for pathfix.py
 Resolves: rhbz#1546990
