@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.5
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: Python
 
 
@@ -232,11 +232,6 @@ BuildRequires: net-tools
 # =======================
 
 Source: https://www.python.org/ftp/python/%{version}/Python-%{version}.tar.xz
-
-# Supply an RPM macro "py_byte_compile" for the python3-devel subpackage
-# to enable specfiles to selectively byte-compile individual files and paths
-# with different Python runtimes as necessary:
-Source3: macros.pybytecompile%{pybasever}
 
 # A simple script to check timestamps of bytecode files
 # Run in check section with Python that is currently being built
@@ -871,10 +866,6 @@ rm -rf %{buildroot}%{_bindir}/__pycache__
 # Fixup permissions for shared libraries from non-standard 555 to standard 755:
 find %{buildroot} -perm 555 -exec chmod 755 {} \;
 
-# Install macros for rpm:
-mkdir -p %{buildroot}/%{_rpmconfigdir}/macros.d/
-install -m 644 %{SOURCE3} %{buildroot}/%{_rpmconfigdir}/macros.d/
-
 # Create "/usr/bin/python3-debug", a symlink to the python3 debug binary, to
 # avoid the user having to know the precise version and ABI flags.
 # See e.g. https://bugzilla.redhat.com/show_bug.cgi?id=676748
@@ -1272,7 +1263,6 @@ fi
 %if 0%{?main_python3}
 %{_libdir}/pkgconfig/python3.pc
 %endif
-%{_rpmconfigdir}/macros.d/macros.pybytecompile%{pybasever}
 
 %files idle
 %defattr(-,root,root,755)
@@ -1448,6 +1438,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Jul 19 2018 Miro Hrončok <mhroncok@redhat.com> - 3.6.5-3
+- Move macros to python-rpm-macros (#1599809)
+
 * Sat Jul 14 2018 Tadej Janež <tadej.j@nez.si> - 3.6.5-2
 - Re-add pathfix.py to bindir and provide it in the -devel subpackage
 
