@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.6
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: Python
 
 
@@ -412,6 +412,7 @@ Requires: %{name} = %{version}-%{release}
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 BuildRequires: python-rpm-macros
 Requires: python-rpm-macros
+Requires: python3-rpm-macros
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1217376
 # https://bugzilla.redhat.com/show_bug.cgi?id=1496757
@@ -1431,6 +1432,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Jan 17 2019 Scott K Logan <logans@cottsay.net> - 3.6.6-2
+- Require python3-rpm-macros for python36-devel (rhbz#1666857)
+
 * Sun Aug 05 2018 Miro Hrončok <mhroncok@redhat.com> - 3.6.6-1
 - Update to Python 3.6.6
 
