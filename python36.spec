@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.6
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: Python
 
 
@@ -1432,6 +1432,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Mar 07 2019 Troy Dawson <tdawson@redhat.com> - 3.6.6-3
+- Rebuilt to change main python from 3.4 to 3.6
+
 * Thu Jan 17 2019 Scott K Logan <logans@cottsay.net> - 3.6.6-2
 - Require python3-rpm-macros for python36-devel (rhbz#1666857)
 
