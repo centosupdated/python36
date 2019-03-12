@@ -1043,12 +1043,18 @@ CheckPython() {
   #   @unittest._expectedFailureInRpmBuild
   # test_faulthandler.test_register_chain currently fails on ppc64le and
   #   aarch64, see upstream bug http://bugs.python.org/issue21131
+  # test_gdb skipped on armv7hl:
+  #   https://bugzilla.redhat.com/show_bug.cgi?id=1196181
+  # test_gdb skipped on s390x:
+  #   https://bugzilla.redhat.com/show_bug.cgi?id=1678277
   WITHIN_PYTHON_RPM_BUILD= \
   LD_LIBRARY_PATH=$ConfDir $ConfDir/python -m test.regrtest \
     -wW --slowest --findleaks \
     -x test_distutils \
     -x test_bdist_rpm \
+    %ifarch %{arm} s390x
     -x test_gdb \
+    %endif
     %ifarch ppc64le aarch64
     -x test_faulthandler \
     %endif

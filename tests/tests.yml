@@ -13,6 +13,7 @@
         run: VERSION=3.6 ./venv.sh
     required_packages:
     - gcc
+    - gdb  # for test_gdb
     - python3-tox
     - python36
     - glibc-all-langpacks # for locale tests
