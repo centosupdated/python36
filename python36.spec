@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.6
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: Python
 
 
@@ -366,6 +366,11 @@ Provides: bundled(python3-setuptools) = 28.8.0
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 
+%if 0%{?main_python3}
+# /usr/bin/python3 was moved from here:
+Conflicts: python34 < 3.4.9-3
+%endif
+
 # This prevents ALL subpackages built from this spec to require
 # /usr/bin/python3*. Granularity per subpackage is impossible.
 # It's intended for the libs package not to drag in the interpreter, see
@@ -398,6 +403,10 @@ the "%{name}-" prefix.
 %package libs
 Summary:        Python runtime libraries
 
+%if 0%{?main_python3}
+# libpython3.so was moved from here:
+Conflicts: python34-libs < 3.4.9-3
+%endif
 
 %description libs
 This package contains runtime libraries for use by Python:
@@ -425,11 +434,10 @@ Provides: %{name}-2to3 = %{version}-%{release}
 Conflicts: %{name} < %{version}-%{release}
 
 %if 0%{?main_python3}
-# /usr/bin/2to3-3 will be moved from python34-tools to python36-devel once
-# python36 becomes the main Python 3 version in EPEL 7.
-# TODO Update the version of python34-tools below to
-# lastpackageversion-lastpackagerelease+1
-Conflicts: python34-tools < 3.4.8-2
+# /usr/bin/2to3-3 was moved from here:
+Conflicts: python34-tools < 3.4.9-3
+# /usr/bin/python3-config was moved from here:
+Conflicts: python34-devel < 3.4.9-3
 %endif
 
 %description devel
@@ -450,6 +458,10 @@ Provides: %{name}-tools = %{version}-%{release}
 Provides: %{name}-tools%{?_isa} = %{version}-%{release}
 Obsoletes: %{name}-tools < %{version}-%{release}
 
+%if 0%{?main_python3}
+# /usr/bin/idle3 was moved from here:
+Conflicts: python34-tools < 3.4.9-3
+%endif
 
 %description idle
 IDLE is Python’s Integrated Development and Learning Environment.
@@ -498,6 +510,11 @@ Requires: %{name}-devel%{?_isa} = %{version}-%{release}
 Requires: %{name}-test%{?_isa} = %{version}-%{release}
 Requires: %{name}-tkinter%{?_isa} = %{version}-%{release}
 Requires: %{name}-idle%{?_isa} = %{version}-%{release}
+
+%if 0%{?main_python3}
+# /usr/bin/python3-debug was moved from here:
+Conflicts: python34-debug < 3.4.9-3
+%endif
 
 %description debug
 python3-debug provides a version of the Python runtime with numerous debugging
@@ -1432,6 +1449,9 @@ fi
 # ======================================================
 
 %changelog
+* Tue Mar 19 2019 Miro Hrončok <mhroncok@redhat.com> - 3.6.6-4
+- Add explicit conflicts with python34 < 3.4.9-3
+
 * Thu Mar 07 2019 Troy Dawson <tdawson@redhat.com> - 3.6.6-3
 - Rebuilt to change main python from 3.4 to 3.6
 
