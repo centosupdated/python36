@@ -19,7 +19,7 @@ URL: https://www.python.org/
 %endif
 
 Version: %{pybasever}.6
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: Python
 
 
@@ -368,7 +368,7 @@ Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 
 %if 0%{?main_python3}
 # /usr/bin/python3 was moved from here:
-Conflicts: python34 < 3.4.9-3
+Obsoletes: python34 < 3.4.9-3
 %endif
 
 # This prevents ALL subpackages built from this spec to require
@@ -405,7 +405,7 @@ Summary:        Python runtime libraries
 
 %if 0%{?main_python3}
 # libpython3.so was moved from here:
-Conflicts: python34-libs < 3.4.9-3
+Obsoletes: python34-libs < 3.4.9-3
 %endif
 
 %description libs
@@ -435,9 +435,9 @@ Conflicts: %{name} < %{version}-%{release}
 
 %if 0%{?main_python3}
 # /usr/bin/2to3-3 was moved from here:
-Conflicts: python34-tools < 3.4.9-3
+Obsoletes: python34-tools < 3.4.9-3
 # /usr/bin/python3-config was moved from here:
-Conflicts: python34-devel < 3.4.9-3
+Obsoletes: python34-devel < 3.4.9-3
 %endif
 
 %description devel
@@ -460,7 +460,7 @@ Obsoletes: %{name}-tools < %{version}-%{release}
 
 %if 0%{?main_python3}
 # /usr/bin/idle3 was moved from here:
-Conflicts: python34-tools < 3.4.9-3
+Obsoletes: python34-tools < 3.4.9-3
 %endif
 
 %description idle
@@ -513,7 +513,7 @@ Requires: %{name}-idle%{?_isa} = %{version}-%{release}
 
 %if 0%{?main_python3}
 # /usr/bin/python3-debug was moved from here:
-Conflicts: python34-debug < 3.4.9-3
+Obsoletes: python34-debug < 3.4.9-3
 %endif
 
 %description debug
@@ -1449,6 +1449,9 @@ fi
 # ======================================================
 
 %changelog
+* Thu Mar 28 2019 Miro Hrončok <mhroncok@redhat.com> - 3.6.6-5
+- Replace explicit conflicts with python34 < 3.4.9-3 with obsoletes
+
 * Tue Mar 19 2019 Miro Hrončok <mhroncok@redhat.com> - 3.6.6-4
 - Add explicit conflicts with python34 < 3.4.9-3
 
