@@ -18,8 +18,8 @@ URL: https://www.python.org/
 %global main_python3 0
 %endif
 
-Version: %{pybasever}.6
-Release: 5%{?dist}
+Version: %{pybasever}.8
+Release: 1%{?dist}
 License: Python
 
 
@@ -361,8 +361,8 @@ Patch292: 00292-restore-PyExc_RecursionErrorInst-symbol.patch
 Provides: python(abi) = %{pybasever}
 
 # We keep those inside on purpose
-Provides: bundled(python3-pip) = 9.0.3
-Provides: bundled(python3-setuptools) = 28.8.0
+Provides: bundled(python3-pip) = 18.1
+Provides: bundled(python3-setuptools) = 40.6.2
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 
@@ -1442,6 +1442,9 @@ fi
 # ======================================================
 
 %changelog
+* Fri Apr 19 2019 Carl George <carl@george.computer> - 3.6.8-1
+- Latest upstream (rhbz#1688547, rhbz#1696472)
+
 * Thu Mar 28 2019 Miro Hrončok <mhroncok@redhat.com> - 3.6.6-5
 - Replace explicit conflicts with python34 < 3.4.9-3 with obsoletes
 
